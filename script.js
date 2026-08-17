@@ -40,6 +40,45 @@ function tickCountdown() {
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
+// ---------- Nhạc nền: 아기상어의 생일 (Baby Shark's Birthday - Pinkfong), phát qua YouTube ----------
+const BACKGROUND_SONG_VIDEO_ID = 'Gb1NJuRNb6I';
+let ytPlayer = null;
+let musicPlaying = false;
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('yt-player', {
+    height: '1',
+    width: '1',
+    videoId: BACKGROUND_SONG_VIDEO_ID,
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      loop: 1,
+      playlist: BACKGROUND_SONG_VIDEO_ID,
+    },
+    events: {
+      onReady: () => {
+        const btn = document.getElementById('music-toggle');
+        if (btn) btn.disabled = false;
+      },
+    },
+  });
+}
+
+const musicBtn = document.getElementById('music-toggle');
+if (musicBtn) {
+  musicBtn.addEventListener('click', () => {
+    if (!ytPlayer) return;
+    if (musicPlaying) {
+      ytPlayer.pauseVideo();
+    } else {
+      ytPlayer.playVideo();
+    }
+    musicPlaying = !musicPlaying;
+    musicBtn.classList.toggle('playing', musicPlaying);
+  });
+}
+
 // ---------- Reveal on scroll ----------
 (function initScrollReveal() {
   const targets = document.querySelectorAll('.reveal');
