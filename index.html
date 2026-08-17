@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp Mời Sinh Nhật Bé Nho - Tròn 2 Tuổi</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+  <div class="confetti-layer" id="confetti-layer"></div>
+
+  <div class="card">
+
+    <!-- Hero -->
+    <header class="section hero">
+      <div class="balloons">
+        <span class="balloon b1">🎈</span>
+        <span class="balloon b2">🎈</span>
+        <span class="balloon b3">🎈</span>
+        <span class="balloon b4">🎈</span>
+      </div>
+      <p class="eyebrow">Trân Trọng Kính Mời</p>
+      <h1 class="baby-name script">Bé Nho</h1>
+      <div class="age-badge">
+        <span class="age-number">2</span>
+        <span class="age-label">TUỔI</span>
+      </div>
+      <p class="hero-sub">Cùng gia đình chung vui trong ngày<br>sinh nhật tròn 2 tuổi của bé nhé!</p>
+
+      <div class="framed-photo reveal">
+        <img src="images/be-nho.jpg" alt="Bé Nho" onerror="this.parentElement.classList.add('no-photo')">
+        <div class="photo-placeholder">🎂</div>
+      </div>
+    </header>
+
+    <!-- Event -->
+    <section class="section event">
+      <div class="divider"><span>Thông Tin Buổi Tiệc</span></div>
+
+      <div class="date-block">
+        <div class="date-col">
+          <p>Thứ Sáu</p>
+          <p class="time">17 giờ 30</p>
+        </div>
+        <div class="date-col big">
+          <p class="day-number">21</p>
+          <p class="month">Tháng 08</p>
+        </div>
+        <div class="date-col">
+          <p>&nbsp;</p>
+          <p class="time">Năm 2026</p>
+        </div>
+      </div>
+
+      <p class="venue-note">Tại tư gia gia đình bé Nho</p>
+      <p class="venue-hint">(Địa chỉ chi tiết sẽ được gửi riêng qua Zalo/tin nhắn)</p>
+
+      <div class="countdown" id="countdown">
+        <div class="unit"><div class="num" id="cd-d">00</div><div class="label">Ngày</div></div>
+        <div class="unit"><div class="num" id="cd-h">00</div><div class="label">Giờ</div></div>
+        <div class="unit"><div class="num" id="cd-m">00</div><div class="label">Phút</div></div>
+        <div class="unit"><div class="num" id="cd-s">00</div><div class="label">Giây</div></div>
+      </div>
+      <p class="countdown-status" id="countdown-status"></p>
+    </section>
+
+    <!-- Thanks -->
+    <footer class="section thanks">
+      <p class="thanks-script script">with love</p>
+      <p class="thanks-text">Gia đình bé Nho hân hạnh được đón tiếp!</p>
+    </footer>
+
+  </div>
+
+<script src="script.js?v=2"></script>
+</body>
+</html>
