@@ -44,6 +44,12 @@ setInterval(tickCountdown, 1000);
 const BACKGROUND_SONG_VIDEO_ID = 'Gb1NJuRNb6I';
 let ytPlayer = null;
 let musicPlaying = false;
+let removeAutoplayFallback = null;
+
+function updateMusicButton() {
+  const btn = document.getElementById('music-toggle');
+  if (btn) btn.classList.toggle('playing', musicPlaying);
+}
 
 function onYouTubeIframeAPIReady() {
   ytPlayer = new YT.Player('yt-player', {
@@ -51,19 +57,35 @@ function onYouTubeIframeAPIReady() {
     width: '1',
     videoId: BACKGROUND_SONG_VIDEO_ID,
     playerVars: {
-      autoplay: 0,
+      autoplay: 1,
       controls: 0,
       loop: 1,
       playlist: BACKGROUND_SONG_VIDEO_ID,
     },
     events: {
-      onReady: () => {
+      onReady: (e) => {
         const btn = document.getElementById('music-toggle');
         if (btn) btn.disabled = false;
+        e.target.playVideo();
+      },
+      onStateChange: (e) => {
+        musicPlaying = e.data === YT.PlayerState.PLAYING;
+        updateMusicButton();
+        if (musicPlaying && removeAutoplayFallback) removeAutoplayFallback();
       },
     },
   });
 }
+
+// Nhiều trình duyệt (đặc biệt trên điện thoại) chặn tự động phát âm thanh
+// cho tới khi người dùng chạm/nhấn vào trang — nếu autoplay bị chặn,
+// nhạc sẽ tự phát ngay ở lần chạm/click/cuộn đầu tiên.
+(function setupAutoplayFallback() {
+  const events = ['click', 'touchstart', 'keydown', 'scroll'];
+  const handler = () => { if (ytPlayer && !musicPlaying) ytPlayer.playVideo(); };
+  events.forEach(evt => document.addEventListener(evt, handler, { passive: true }));
+  removeAutoplayFallback = () => events.forEach(evt => document.removeEventListener(evt, handler));
+})();
 
 const musicBtn = document.getElementById('music-toggle');
 if (musicBtn) {
@@ -74,8 +96,6 @@ if (musicBtn) {
     } else {
       ytPlayer.playVideo();
     }
-    musicPlaying = !musicPlaying;
-    musicBtn.classList.toggle('playing', musicPlaying);
   });
 }
 
