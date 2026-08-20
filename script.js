@@ -43,12 +43,15 @@ setInterval(tickCountdown, 1000);
 // ---------- Nhạc nền: 아기상어의 생일 (Baby Shark's Birthday - Pinkfong), phát qua YouTube ----------
 const BACKGROUND_SONG_VIDEO_ID = 'Gb1NJuRNb6I';
 let ytPlayer = null;
-let musicPlaying = false;
-let removeAutoplayFallback = null;
+let userPaused = false;
+let removeUnmuteListeners = null;
 
+// Nút chỉ quay khi nhạc thật sự NGHE ĐƯỢC: đang chạy và không bị tắt tiếng.
 function updateMusicButton() {
   const btn = document.getElementById('music-toggle');
-  if (btn) btn.classList.toggle('playing', musicPlaying);
+  if (!btn || !ytPlayer || !ytPlayer.getPlayerState) return;
+  const audible = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING && !ytPlayer.isMuted();
+  btn.classList.toggle('playing', audible);
 }
 
 function createYouTubePlayer() {
@@ -67,13 +70,21 @@ function createYouTubePlayer() {
       onReady: (e) => {
         const btn = document.getElementById('music-toggle');
         if (btn) btn.disabled = false;
+
+        // Thử phát có tiếng trước — một số trình duyệt cho phép.
         e.target.playVideo();
+
+        // Nếu sau 1.5s vẫn chưa chạy nghĩa là trình duyệt đã chặn tiếng:
+        // chuyển sang phát TẮT TIẾNG (luôn được cho phép), rồi bật tiếng
+        // lại ngay khi khách chạm vào trang lần đầu.
+        setTimeout(() => {
+          if (e.target.getPlayerState() !== YT.PlayerState.PLAYING) {
+            e.target.mute();
+            e.target.playVideo();
+          }
+        }, 1500);
       },
-      onStateChange: (e) => {
-        musicPlaying = e.data === YT.PlayerState.PLAYING;
-        updateMusicButton();
-        if (musicPlaying && removeAutoplayFallback) removeAutoplayFallback();
-      },
+      onStateChange: updateMusicButton,
     },
   });
 }
@@ -85,25 +96,36 @@ window.onYouTubeIframeAPIReady = createYouTubePlayer;
 // đã trôi qua mất, hàm trên sẽ không bao giờ được gọi. Khi đó tự khởi tạo luôn.
 if (window.YT && window.YT.Player) createYouTubePlayer();
 
-// Nhiều trình duyệt (đặc biệt trên điện thoại) chặn tự động phát âm thanh
-// cho tới khi người dùng chạm/nhấn vào trang — nếu autoplay bị chặn,
-// nhạc sẽ tự phát ngay ở lần chạm/click/cuộn đầu tiên.
-(function setupAutoplayFallback() {
-  const events = ['click', 'touchstart', 'keydown', 'scroll'];
-  const handler = () => { if (ytPlayer && !musicPlaying) ytPlayer.playVideo(); };
+// Chạm/cuộn/bấm phím lần đầu là lúc trình duyệt cho phép phát tiếng.
+(function setupUnmuteOnFirstInteraction() {
+  const events = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+  const handler = () => {
+    if (!ytPlayer || !ytPlayer.unMute || userPaused) return;
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) ytPlayer.playVideo();
+    updateMusicButton();
+    if (removeUnmuteListeners) removeUnmuteListeners();
+  };
   events.forEach(evt => document.addEventListener(evt, handler, { passive: true }));
-  removeAutoplayFallback = () => events.forEach(evt => document.removeEventListener(evt, handler));
+  removeUnmuteListeners = () => events.forEach(evt => document.removeEventListener(evt, handler));
 })();
 
 const musicBtn = document.getElementById('music-toggle');
 if (musicBtn) {
   musicBtn.addEventListener('click', () => {
     if (!ytPlayer) return;
-    if (musicPlaying) {
+    const audible = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING && !ytPlayer.isMuted();
+    if (audible) {
+      userPaused = true;
       ytPlayer.pauseVideo();
     } else {
+      userPaused = false;
+      ytPlayer.unMute();
+      ytPlayer.setVolume(100);
       ytPlayer.playVideo();
     }
+    setTimeout(updateMusicButton, 300);
   });
 }
 
