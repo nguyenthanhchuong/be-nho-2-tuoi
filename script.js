@@ -51,7 +51,8 @@ function updateMusicButton() {
   if (btn) btn.classList.toggle('playing', musicPlaying);
 }
 
-function onYouTubeIframeAPIReady() {
+function createYouTubePlayer() {
+  if (ytPlayer) return;
   ytPlayer = new YT.Player('yt-player', {
     height: '1',
     width: '1',
@@ -76,6 +77,13 @@ function onYouTubeIframeAPIReady() {
     },
   });
 }
+
+// Thư viện YouTube gọi hàm này khi tải xong...
+window.onYouTubeIframeAPIReady = createYouTubePlayer;
+
+// ...nhưng nếu thư viện đã tải xong TRƯỚC khi file này chạy thì lệnh gọi đó
+// đã trôi qua mất, hàm trên sẽ không bao giờ được gọi. Khi đó tự khởi tạo luôn.
+if (window.YT && window.YT.Player) createYouTubePlayer();
 
 // Nhiều trình duyệt (đặc biệt trên điện thoại) chặn tự động phát âm thanh
 // cho tới khi người dùng chạm/nhấn vào trang — nếu autoplay bị chặn,
